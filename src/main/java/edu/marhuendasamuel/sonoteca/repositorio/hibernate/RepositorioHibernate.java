@@ -2,6 +2,7 @@ package edu.marhuendasamuel.sonoteca.repositorio.hibernate;
 
 import edu.marhuendasamuel.sonoteca.modelo.*;
 import edu.marhuendasamuel.sonoteca.repositorio.RepositorioSonoTeca;
+import org.hibernate.Session;
 
 import java.util.List;
 
@@ -94,30 +95,64 @@ public class RepositorioHibernate implements RepositorioSonoTeca {
         throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 5)");
     }
 
-    // ---------- Resto de la interfaz ----------
+    //region ---------- Resto de la interfaz ----------
 
     @Override
     public List<Genero> listarGeneros() {
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery(
+                    "select g from Genero g",
+                    Genero.class
+            ).getResultList();
+        }
     }
 
     @Override
     public List<Artista> listarArtistas() {
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery(
+                    "select ar from Artista ar",
+                    Artista.class
+            ).getResultList();
+        }
     }
 
     @Override
     public List<Album> listarAlbumes() {
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("""
+                    select al from Album al
+                        join fetch al.artista
+                        join fetch al.genero
+                    """,
+                    Album.class
+            ).getResultList();
+        }
     }
 
     @Override
     public List<Cancion> listarCanciones() {
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("""
+                    select c from Cancion c
+                        join fetch c.album al
+                        join fetch al.artista
+                        join fetch al.genero
+                    """,
+                    Cancion.class
+            ).getResultList();
+        }
     }
 
     @Override
     public List<ListaReproduccion> listarListas() {
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery(
+                    "select l from ListaReproduccion l",
+                    ListaReproduccion.class
+            ).getResultList();
+        }
     }
+
+    //endregion
 }

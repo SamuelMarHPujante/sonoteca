@@ -1,25 +1,30 @@
 package edu.marhuendasamuel.sonoteca.modelo;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Un artista o grupo musical.
- * <p>
- * UNIDAD 4: añade {@code @Entity} y, si quieres poder navegar desde un artista
- * a sus álbumes, un {@code @OneToMany(mappedBy = "artista")} sobre una colección
- * {@code Set<Album>} (no es obligatorio para el resto de ejercicios).
  */
-// TODO unidad 4: @Entity
+@Entity
+@Table(name = "artistas")
 public class Artista implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    // TODO unidad 4: @Id  @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private String nombre;
     private String nacionalidad;
+
+    @OneToMany(mappedBy = "artista")
+    private Set<Album> albumes = new HashSet<>();
 
     public Artista() {
     }

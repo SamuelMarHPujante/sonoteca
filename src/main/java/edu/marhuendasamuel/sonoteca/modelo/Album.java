@@ -1,30 +1,38 @@
 package edu.marhuendasamuel.sonoteca.modelo;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Un álbum musical. Pertenece a un {@link Artista} y a un {@link Genero}.
- * <p>
- * UNIDAD 4: añade {@code @Entity}, y sobre "artista" y "genero" la anotación
- * {@code @ManyToOne} con su {@code @JoinColumn(name = "...")}.
  */
-// TODO unidad 4: @Entity
+@Entity
+@Table(name = "albumes")
 public class Album implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    // TODO unidad 4: @Id  @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private String titulo;
     private int anio;
 
-    // TODO unidad 4: @ManyToOne  @JoinColumn(name = "artista_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "artista_id")
     private Artista artista;
 
-    // TODO unidad 4: @ManyToOne  @JoinColumn(name = "genero_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "genero_id")
     private Genero genero;
+
+    @OneToMany(mappedBy = "album")
+    private Set<Cancion> canciones = new HashSet<>();
 
     public Album() {
     }

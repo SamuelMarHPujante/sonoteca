@@ -1,5 +1,7 @@
 package edu.marhuendasamuel.sonoteca.modelo;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,17 +16,20 @@ import java.util.Objects;
  * se modela con la entidad intermedia {@code ListaCancion} (ver el paquete
  * {@code repositorio.hibernate}), no directamente aquí.
  */
-// TODO unidad 4: @Entity
+@Entity
+@Table(name = "listas_reproduccion")
 public class ListaReproduccion implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    // TODO unidad 4: @Id  @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private String nombre;
 
     // Canciones de la lista, en orden (índice 0 = posición 1).
+    @Transient
     private List<Cancion> canciones = new ArrayList<>();
 
     public ListaReproduccion() {

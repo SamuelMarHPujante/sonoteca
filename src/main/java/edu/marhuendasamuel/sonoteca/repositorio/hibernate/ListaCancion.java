@@ -2,6 +2,7 @@ package edu.marhuendasamuel.sonoteca.repositorio.hibernate;
 
 import edu.marhuendasamuel.sonoteca.modelo.Cancion;
 import edu.marhuendasamuel.sonoteca.modelo.ListaReproduccion;
+import jakarta.persistence.*;
 
 import java.io.Serializable;
 
@@ -23,11 +24,25 @@ import java.io.Serializable;
  *         sobre {@code cancion}.</li>
  * </ul>
  */
+
+@Entity
+@Table(name = "lista_cancion")
 public class ListaCancion implements Serializable {
 
+    @EmbeddedId
     private ListaCancionId id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("idLista")
+    @JoinColumn(name = "lista_id")
     private ListaReproduccion lista;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("idCancion")
+    @JoinColumn(name = "cancion_id")
     private Cancion cancion;
+
+    @Column(name = "posicion")
     private int posicion;
 
     public ListaCancion() {

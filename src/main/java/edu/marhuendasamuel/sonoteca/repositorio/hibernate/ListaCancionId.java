@@ -1,5 +1,7 @@
 package edu.marhuendasamuel.sonoteca.repositorio.hibernate;
 
+import jakarta.persistence.Embeddable;
+
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -13,6 +15,7 @@ import java.util.Objects;
  * Una clase @Embeddable debe ser Serializable e implementar equals()/hashCode()
  * comparando TODOS sus campos (ya te los dejamos hechos más abajo).
  */
+@Embeddable
 public class ListaCancionId implements Serializable {
 
     private int idLista;

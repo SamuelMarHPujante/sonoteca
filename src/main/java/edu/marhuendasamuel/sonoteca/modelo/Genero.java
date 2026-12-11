@@ -1,20 +1,21 @@
 package edu.marhuendasamuel.sonoteca.modelo;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Un género musical (Rock, Pop, Jazz...).
- * <p>
- * UNIDAD 4: añade aquí la anotación {@code @Entity} (y, si el nombre de la tabla
- * no coincide con "genero", {@code @Table(name = "...")}).
  */
-// TODO unidad 4: @Entity
+@Entity
+@Table(name = "generos")
 public class Genero implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    // TODO unidad 4: @Id  @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private String nombre;
