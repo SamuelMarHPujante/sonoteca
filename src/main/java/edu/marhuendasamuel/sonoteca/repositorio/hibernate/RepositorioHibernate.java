@@ -2,9 +2,11 @@ package edu.marhuendasamuel.sonoteca.repositorio.hibernate;
 
 import edu.marhuendasamuel.sonoteca.modelo.*;
 import edu.marhuendasamuel.sonoteca.repositorio.RepositorioSonoTeca;
+import org.hibernate.Hibernate;
 import org.hibernate.Session;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * UNIDAD 4 — Persistencia con Hibernate.
@@ -16,32 +18,133 @@ import java.util.List;
  */
 public class RepositorioHibernate implements RepositorioSonoTeca {
 
-    // ---------- Ejercicio 2: CRUD con la API moderna ----------
+    //region ---------- Ejercicio 2: CRUD con la API moderna ----------
 
     @Override
     public void altaCancion(Cancion cancion) {
         // TODO: session.persist(cancion), dentro de una transacción.
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 2)");
+        HibernateUtil.getSessionFactory().inTransaction(session -> {
+            if (cancion.getAlbum() != null) {
+                cancion.setAlbum(resolverAlbum(session, cancion.getAlbum()));
+            }
+            session.persist(cancion);
+        });
+    }
+
+    private Album resolverAlbum(Session session, Album album) {
+        if (album == null) {
+            return null;
+        }
+
+        if (album.getId() > 0) {
+            Album existentePorId = session.find(Album.class, album.getId());
+            if (existentePorId != null) {
+                return existentePorId;
+            }
+        }
+
+        String nombreGenero = album.getGenero() != null ? album.getGenero().getNombre() : null;
+        Genero genero = buscarOCrear(
+                session,
+                Genero.class,
+                "nombre",
+                nombreGenero,
+                () -> new Genero(nombreGenero)
+        );
+
+        String nombreArtista = album.getArtista() != null ? album.getArtista().getNombre() : null;
+        Artista artista = buscarOCrear(
+                session,
+                Artista.class,
+                "nombre",
+                nombreArtista,
+                () -> new Artista(nombreArtista)
+        );
+
+        String tituloAlbum = album.getTitulo();
+        if (tituloAlbum == null) {
+            return null;
+        }
+
+        // Para Album filtramos por título y artista para evitar colisiones entre artistas distintos
+        return session.createQuery("""
+            select al from Album al
+            where al.titulo = :titulo
+              and al.artista = :artista
+            """, Album.class)
+                .setParameter("titulo", tituloAlbum)
+                .setParameter("artista", artista)
+                .getResultList()
+                .stream()
+                .findFirst()
+                .orElseGet(() -> {
+                    Album nuevo = new Album(tituloAlbum, album.getAnio(), artista, genero);
+                    session.persist(nuevo);
+                    return nuevo;
+                });
+    }
+
+    private <T> T buscarOCrear(
+            Session session,
+            Class<T> entityClass,
+            String campo,
+            Object valor,
+            Supplier<T> creador
+    ) {
+        if (valor == null) {
+            return null;
+        }
+
+        String hql = "select e from " + entityClass.getSimpleName() + " e where e." + campo + " = :val";
+        return session.createQuery(hql, entityClass)
+                .setParameter("val", valor)
+                .getResultList()
+                .stream()
+                .findFirst()
+                .orElseGet(() -> {
+                    T nueva = creador.get();
+                    session.persist(nueva);
+                    return nueva;
+                });
     }
 
     /**
      * Busca una canción por su clave primaria. TODO: session.get(Cancion.class, id).
      */
     public Cancion buscarPorId(int id) {
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 2)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Cancion c = session.find(Cancion.class, id);
+            if (c != null && c.getAlbum() != null) {
+                Hibernate.initialize(c.getAlbum());
+                if (c.getAlbum().getArtista() != null) {
+                    Hibernate.initialize(c.getAlbum().getArtista());
+                }
+                if (c.getAlbum().getGenero() != null) {
+                    Hibernate.initialize(c.getAlbum().getGenero());
+                }
+            }
+            return c;
+        }
     }
 
     @Override
     public void actualizarCancion(Cancion cancion) {
         // TODO: session.merge(cancion), dentro de una transacción.
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 2)");
+        HibernateUtil.getSessionFactory().inTransaction(session -> {
+            session.merge(cancion);
+        });
     }
 
     @Override
     public void eliminarCancion(int idCancion) {
         // TODO: session.get(...) + session.remove(...), dentro de una transacción.
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 2)");
+        HibernateUtil.getSessionFactory().inTransaction(session -> {
+            Cancion c = session.find(Cancion.class, idCancion);
+            if (c != null) session.remove(c);
+        });
     }
+
+    //endregion
 
     // ---------- Ejercicio 3: consultas HQL ----------
 
