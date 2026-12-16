@@ -22,7 +22,6 @@ public class RepositorioHibernate implements RepositorioSonoTeca {
 
     @Override
     public void altaCancion(Cancion cancion) {
-        // TODO: session.persist(cancion), dentro de una transacción.
         HibernateUtil.getSessionFactory().inTransaction(session -> {
             if (cancion.getAlbum() != null) {
                 cancion.setAlbum(resolverAlbum(session, cancion.getAlbum()));
@@ -66,7 +65,6 @@ public class RepositorioHibernate implements RepositorioSonoTeca {
             return null;
         }
 
-        // Para Album filtramos por título y artista para evitar colisiones entre artistas distintos
         return session.createQuery("""
             select al from Album al
             where al.titulo = :titulo
@@ -109,7 +107,7 @@ public class RepositorioHibernate implements RepositorioSonoTeca {
     }
 
     /**
-     * Busca una canción por su clave primaria. TODO: session.get(Cancion.class, id).
+     * Busca una canción por su clave primaria.
      */
     public Cancion buscarPorId(int id) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
@@ -129,7 +127,6 @@ public class RepositorioHibernate implements RepositorioSonoTeca {
 
     @Override
     public void actualizarCancion(Cancion cancion) {
-        // TODO: session.merge(cancion), dentro de una transacción.
         HibernateUtil.getSessionFactory().inTransaction(session -> {
             session.merge(cancion);
         });
@@ -137,7 +134,6 @@ public class RepositorioHibernate implements RepositorioSonoTeca {
 
     @Override
     public void eliminarCancion(int idCancion) {
-        // TODO: session.get(...) + session.remove(...), dentro de una transacción.
         HibernateUtil.getSessionFactory().inTransaction(session -> {
             Cancion c = session.find(Cancion.class, idCancion);
             if (c != null) session.remove(c);
