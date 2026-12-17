@@ -142,27 +142,61 @@ public class RepositorioHibernate implements RepositorioSonoTeca {
 
     //endregion
 
-    // ---------- Ejercicio 3: consultas HQL ----------
+    //region ---------- Ejercicio 3: consultas HQL ----------
 
     public List<Cancion> cancionesDeAlbum(int idAlbum) {
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 3)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("""
+                    select c from Cancion c
+                    join fetch c.album al
+                    join fetch al.artista
+                    join fetch al.genero
+                    where c.album.id = :idAlbum
+                    order by c.numeroPista""", Cancion.class)
+                    .setParameter("idAlbum", idAlbum)
+                    .getResultList();
+        }
     }
 
     public List<Cancion> cancionesDeArtista(String nombreArtista) {
-        // Recuerda: hay que atravesar Cancion -> Album -> Artista en el HQL.
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 3)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("""
+                    select c from Cancion c
+                    join c.album al
+                    join al.artista ar
+                    where ar.nombre = :nombre""", Cancion.class)
+                    .setParameter("nombre", nombreArtista)
+                    .getResultList();
+        }
     }
 
     public List<Artista> artistasSinAlbumes() {
-        // Pista: LEFT JOIN con la colección de álbumes del artista, comprobando que es null.
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4, ejercicio 3)");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("""   
+                    select distinct a from Artista a
+                    left join a.albumes al
+                    where al is null""", Artista.class)
+                    .getResultList();
+        }
     }
 
     @Override
     public List<Cancion> buscarCanciones(String texto) {
-        // Puedes reutilizar aquí una consulta HQL parecida a las del ejercicio 3.
-        throw new UnsupportedOperationException("TODO: implementar (unidad 4)");
+        if (texto == null || texto.isBlank()) return listarCanciones();
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("""
+                    select c from Cancion c
+                    join fetch c.album al
+                    join fetch al.artista
+                    join fetch al.genero
+                    where lower(c.titulo) like :patron""", Cancion.class)
+                    .setParameter("patron", "%" + texto.toLowerCase() + "%")
+                    .getResultList();
+        }
     }
+
+    //endregion
 
     // ---------- Ejercicio 4: listas de reproducción (M:N con datos adicionales) ----------
 
